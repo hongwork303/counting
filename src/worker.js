@@ -1,8 +1,12 @@
-const API = 'https://api.tgame365.com/frame/hilo_5s/result.json';
+const APIS = {
+  '/result.json': 'https://api.tgame365.com/frame/hilo_5s/result.json',
+  '/result10.json': 'https://api.tgame365.com/frame/hilo/result.json',
+};
 
 export default {
   async fetch(request, env) {
-    if (new URL(request.url).pathname !== '/result.json') return env.ASSETS.fetch(request);
+    const API = APIS[new URL(request.url).pathname];
+    if (!API) return env.ASSETS.fetch(request);
     try {
       const r = await fetch(`${API}?_=${Date.now()}`, {
         cache: 'no-store',
