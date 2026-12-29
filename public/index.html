@@ -100,7 +100,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   const API_DEFAULT = 'https://api.tgame365.com/frame/hilo_5s/result.json';
   let timer = null, running = false, alarmed = false, count = 0;
   let latestSeenId = null, lastProcessedId = null, pendingAlphabetGroup = false;
-  let groupAlphabetCount = 0, rows = [], audioContext = null, gapNote = '';
+  let groupAlphabetCount = 0, rows = [], audioContext = null, gapNote = '', skipBacklog = false;
 
   function parsedJson(r) {
     if (r && typeof r.json === 'string') {
@@ -239,9 +239,9 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
       latestSeenId=idOf(data[data.length-1]);
       setConnection('API 응답 정상','ok');
       $('lastPoll').textContent='마지막 확인: '+new Date().toLocaleTimeString();
-      if(baseline||lastProcessedId===null){lastProcessedId=latestSeenId;render();return;}
+      if(baseline||(skipBacklog&&lastProcessedId===null)){lastProcessedId=latestSeenId;render();return;}
       const fresh=data.filter(r=>idOf(r)>lastProcessedId);
-      if(!alarmed&&fresh.length&&idOf(fresh[0])>lastProcessedId+1)
+      if(!alarmed&&lastProcessedId!==null&&fresh.length&&idOf(fresh[0])>lastProcessedId+1)
         gapNote=`⚠ 누락: ${lastProcessedId+1} ~ ${idOf(fresh[0])-1} (카운터가 정확하지 않을 수 있음)`;
       for(const r of fresh){if(alarmed)break;processRound(r);}
       if(!fresh.length)$('lastPoll').textContent+=' · 새 회차 없음';
@@ -254,8 +254,11 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   }
   async function start() {
     if(running)return;
-    running=true;alarmed=false;
-    await poll({baseline:lastProcessedId===null});
+    // 시작할 때는 응답에 있는 회차 전체를 처음부터 다시 적용
+    resetState();skipBacklog=false;
+    running=true;render();
+    await poll();
+    if(!running||timer)return;
     timer=setInterval(()=>{if(!alarmed)poll();},2000);
     render();
   }
@@ -265,7 +268,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
   $('testBtn').addEventListener('click',()=>poll({baseline:true}));
   $('analyzeBtn').addEventListener('click',analyzePasted);
   $('clearInputBtn').addEventListener('click',()=>{$('jsonInput').value='';$('pasteStatus').textContent='입력 내용을 지웠습니다.';});
-  $('resetBtn').addEventListener('click',()=>{resetState();$('pasteStatus').textContent='카운터를 초기화했습니다.';render();});
+  $('resetBtn').addEventListener('click',()=>{resetState();skipBacklog=true;$('pasteStatus').textContent='카운터를 초기화했습니다.';render();});
   $('ackBtn').addEventListener('click',async()=>{
     count=0;alarmed=false;pendingAlphabetGroup=false;groupAlphabetCount=0;rows=[];gapNote='';
     await poll({baseline:true});render();
