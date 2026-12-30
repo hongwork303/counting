@@ -26,6 +26,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 .pc.joker{background:#6941c6;font-size:12px}
 .wl{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:800;color:#fff}.wl.win{background:#147a3e}.wl.lose{background:#667085}
 @media(max-width:560px){body{padding:12px}th,td{padding:8px 4px}}
+.streak{display:inline-block;min-width:48px;text-align:center;padding:3px 8px;border-radius:9px;border:2px solid;font-size:24px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.streak.w{color:#0b6b32;background:#dcfae6;border-color:#17a34a}.streak.l{color:#b42318;background:#fee4e2;border-color:#d92d20}
 </style>
 </head>
 <body>
@@ -138,7 +140,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
       $('stats').innerHTML = KEYS.map(k => {
         const x = stats[k];
         const name = k === 'all' ? '<b>통합</b>' : k === '69' ? '<b>6+9</b>' : cardHtml(k, false);
-        return `<tr><td>${name}</td><td><span class="wl win">${x.win}</span></td><td><span class="wl lose">${x.lose}</span></td><td>${x.maxW}</td><td>${x.maxL}</td></tr>`;
+        return `<tr><td>${name}</td><td><span class="wl win">${x.win}</span></td><td><span class="wl lose">${x.lose}</span></td><td><span class="streak w">${x.maxW}</span></td><td><span class="streak l">${x.maxL}</span></td></tr>`;
       }).join('');
       $('history').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="3" class="muted">아직 기록이 없습니다.</td></tr>';
     }
