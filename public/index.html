@@ -55,7 +55,7 @@ td{vertical-align:middle}
 
   <section class="card">
     <b>기준점별 승패 누적</b>
-    <table><thead><tr><th>기준</th><th>WIN</th><th>LOSE</th></tr></thead><tbody data-id="stats"></tbody></table>
+    <table><thead><tr><th>기준</th><th>WIN</th><th>LOSE</th><th>최대 연승</th><th>최대 연패</th></tr></thead><tbody data-id="stats"></tbody></table>
     <div class="row" style="margin-top:10px"><button data-id="statsResetBtn">누적 초기화</button></div>
   </section>
 
@@ -112,15 +112,28 @@ td{vertical-align:middle}
   let latestSeenId = null, lastProcessedId = null, pendingAlphabetGroup = false;
   let groupAlphabetCount = 0, rows = [], gapNote = '', skipBacklog = false, refRank = null;
   const STORE = 'hilow_stats_' + cfg.relay;
-  const emptyStats = () => ({lastId:0,ref:null,5:{win:0,lose:0},6:{win:0,lose:0},9:{win:0,lose:0},11:{win:0,lose:0}});
+  // cur: 진행 중인 연속 기록(양수=연승, 음수=연패), maxW/maxL: 최대 연승/연패
+  const KEYS = [5,6,9,11,'all'];
+  const emptyRec = () => ({win:0,lose:0,cur:0,maxW:0,maxL:0});
+  const emptyStats = () => Object.fromEntries([['lastId',0],['ref',null],...KEYS.map(k=>[k,emptyRec()])]);
   let stats = emptyStats();
-  try { stats = {...stats, ...JSON.parse(localStorage.getItem(STORE))}; } catch {}
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE));
+    if (saved) {
+      stats.lastId = saved.lastId || 0; stats.ref = saved.ref ?? null;
+      KEYS.forEach(k => Object.assign(stats[k], saved[k]));
+      // 예전 저장분에는 통합 항목이 없으므로 기준점 합계로 채움
+      if (!saved.all) [5,6,9,11].forEach(k => { stats.all.win += stats[k].win; stats.all.lose += stats[k].lose; });
+    }
+  } catch {}
+  function record(x, res) {
+    x[res]++;
+    x.cur = res === 'win' ? Math.max(x.cur,0)+1 : Math.min(x.cur,0)-1;
+    x.maxW = Math.max(x.maxW, x.cur); x.maxL = Math.max(x.maxL, -x.cur);
+  }
   const saveStats = () => { try { localStorage.setItem(STORE, JSON.stringify(stats)); } catch {} };
   function renderStats() {
-    const total={win:0,lose:0};
-    const line=(name,x)=>`<tr><td><b>${name}</b></td><td><span class="wl win">${x.win}</span></td><td><span class="wl lose">${x.lose}</span></td></tr>`;
-    const body=[5,6,9,11].map(k=>{total.win+=stats[k].win;total.lose+=stats[k].lose;return line(REF_NAME[k],stats[k]);});
-    $('stats').innerHTML=body.join('')+line('통합',total);
+    $('stats').innerHTML=KEYS.map(k=>{const x=stats[k];return `<tr><td><b>${k==='all'?'통합':REF_NAME[k]}</b></td><td><span class="wl win">${x.win}</span></td><td><span class="wl lose">${x.lose}</span></td><td>${x.maxW}</td><td>${x.maxL}</td></tr>`;}).join('');
   }
 
   function parsedJson(r) {
@@ -228,11 +241,13 @@ td{vertical-align:middle}
     const rank=cardRank(r);
     const live=id>stats.lastId;
     // 다시 시작해 이어지는 회차라면 저장해 둔 기준점을 이어받음
+    // 누락된 회차가 있으면 연속 기록은 끊음
+    if(live&&id!==stats.lastId+1)KEYS.forEach(k=>{stats[k].cur=0;});
     if(live&&refRank===null&&id===stats.lastId+1)refRank=stats.ref;
     if(refRank!==null&&(joker||rank!==null)){
       const res=joker?'lose':judge(refRank,rank);
       verdict=`<span class="wl ${res}">${res.toUpperCase()}</span> <small class="muted">기준 ${REF_NAME[refRank]}</small>`;
-      if(live)stats[refRank][res]++;
+      if(live){record(stats[refRank],res);record(stats.all,res);}
     }
     // 조커는 기준점을 유지해 그다음 카드도 판정
     if(!joker&&rank!==null)refRank=REF_NAME[rank]?rank:null;
