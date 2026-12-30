@@ -3,54 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>하이로우 카운터 v2</title>
+<title>하이로우 승패 카운터</title>
 <style>
 :root{font-family:system-ui,-apple-system,"Malgun Gothic",sans-serif;color:#172033;background:#f4f6fa}
 *{box-sizing:border-box}body{margin:0;padding:22px}.wrap{max-width:900px;margin:auto}
-h1{font-size:25px;margin:0 0 6px}.sub{color:#667085;margin:0 0 20px;font-size:14px}
+h1{font-size:25px;margin:0 0 14px}
 .card{background:#fff;border:1px solid #e3e7ef;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #15203b0a}
-.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pill{border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;background:#edf1f7;color:#475467}
+.row,.status{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.pill{border-radius:99px;padding:5px 10px;font-size:12px;font-weight:700;background:#edf1f7;color:#475467}
 .pill.ok{background:#e7f8ee;color:#147a3e}.pill.bad{background:#ffeded;color:#b42318}.pill.warn{background:#fff5df;color:#925f00}
-.big{font-size:48px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}.muted{color:#667085;font-size:13px}
-.track{height:11px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:12px 0}.fill{height:100%;width:0;background:#2878e5;transition:width .2s}
+.muted{color:#667085;font-size:13px}
 button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;background:#e9edf4;color:#253047}
-button.primary{background:#1769d2;color:white}button.danger{background:#b42318;color:white}button:disabled{opacity:.45;cursor:not-allowed}
-.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+button.primary,.tabs button.on{background:#1769d2;color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
+.tabs{display:flex;gap:8px}
 label{display:block;font-size:13px;font-weight:650;margin:10px 0 5px}
-input,textarea{width:100%;padding:10px;border:1px solid #cfd6e2;border-radius:9px;font:inherit}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #edf0f4}th{color:#667085;font-weight:650}
-.log{max-height:300px;overflow:auto}.note{background:#f8fafc;border-radius:10px;padding:12px;font-size:13px;line-height:1.7;color:#475467}
-.alarm{border:2px solid #d92d20;background:#fff4f2}.alarm .big{color:#b42318}
-@media(max-width:560px){body{padding:12px}.big{font-size:40px}}
-.tabs{display:flex;gap:8px;margin:0 0 4px}.tabs button.on{background:#1769d2;color:#fff}
-.tabs button.ring{background:#b42318;color:#fff}
+input{width:100%;padding:10px;border:1px solid #cfd6e2;border-radius:9px;font:inherit}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 7px;border-bottom:1px solid #edf0f4;vertical-align:middle}th{color:#667085;font-weight:650}
+.log{max-height:420px;overflow:auto}.note{background:#f8fafc;border-radius:10px;padding:12px;font-size:13px;line-height:1.7;color:#475467}
 .pc{display:inline-flex;align-items:center;justify-content:center;width:38px;height:50px;border-radius:7px;border:2px solid #cfd6e2;background:#fff;color:#172033;font-size:22px;font-weight:800;box-shadow:0 2px 5px #15203b1f}
-.pc.face{background:#d92d20;border-color:#a51d14;color:#fff}
-.pc.joker{background:#6941c6;border-color:#4a2a99;color:#fff;font-size:12px}
-td{vertical-align:middle}
+.pc.r5,.pc.r6,.pc.r9,.pc.r11,.pc.joker{color:#fff;border-color:#0003}
+.pc.r5{background:#1769d2}.pc.r6{background:#e8710a}.pc.r9{background:#d92d20}.pc.r11{background:#c11574}
+.pc.joker{background:#6941c6;font-size:12px}
 .wl{display:inline-block;padding:4px 10px;border-radius:8px;font-weight:800;color:#fff}.wl.win{background:#147a3e}.wl.lose{background:#667085}
+@media(max-width:560px){body{padding:12px}th,td{padding:8px 4px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>하이로우 카운터 v2</h1>
-  <p class="sub">5초 · 10초 게임의 J/Q/K/A 묶음 카운터를 각각 계산합니다.</p>
+  <h1>하이로우 승패 카운터</h1>
   <div class="tabs" id="tabs"></div>
   <div id="panels"></div>
 </div>
 <template id="panel"><div>
-  <section class="card" data-id="counterCard">
-    <div class="muted">현재 카운터</div>
-    <div class="row" style="align-items:baseline;gap:8px">
-      <div class="big" data-id="count">0</div><div class="muted">/ 6회</div>
-    </div>
-    <div class="track"><div class="fill" data-id="bar"></div></div>
-    <div class="status"><span class="pill" data-id="phase">대기 중</span><span class="pill warn" data-id="refInfo"></span><span class="muted" data-id="lastRound">최근 회차: -</span></div>
-    <div class="row" style="margin-top:15px">
-      <button class="danger" data-id="ackBtn" disabled>알람 초기화 및 새 카운팅 시작</button>
-      <button data-id="resetBtn">카운터 초기화</button>
-    </div>
-    <p class="muted" data-id="alarmHint">알람은 현재 비활성 상태이며 계속 카운팅합니다.</p>
+  <section class="card">
+    <div class="row"><span data-id="refCard"></span><b data-id="refInfo"></b></div>
+    <p class="muted" data-id="lastRound">최근 회차: -</p>
   </section>
 
   <section class="card">
@@ -62,8 +49,7 @@ td{vertical-align:middle}
   <section class="card">
     <b>최근 처리 결과</b>
     <div class="log">
-      <table><thead><tr><th>회차</th><th>카드 판정</th><th>승패</th><th>처리</th><th>카운터</th></tr></thead>
-      <tbody data-id="history"><tr><td colspan="5" class="muted">아직 기록이 없습니다.</td></tr></tbody></table>
+      <table><thead><tr><th>회차</th><th>카드</th><th>승패</th></tr></thead><tbody data-id="history"></tbody></table>
     </div>
   </section>
 
@@ -74,11 +60,10 @@ td{vertical-align:middle}
       <span class="pill">게임: <span data-id="gameName"></span></span>
     </div>
     <label>결과 API 주소</label>
-    <input data-id="apiUrl" value="https://api.tgame365.com/frame/hilo_5s/result.json" spellcheck="false">
+    <input data-id="apiUrl" spellcheck="false">
     <div class="row" style="margin-top:12px">
       <button class="primary" data-id="startBtn">실시간 감시 시작</button>
       <button data-id="stopBtn" disabled>감시 중지</button>
-      <button data-id="testBtn">API 한 번 확인</button>
     </div>
     <p class="muted" data-id="lastPoll">아직 데이터를 가져오지 않았습니다.</p>
   </section>
@@ -86,261 +71,163 @@ td{vertical-align:middle}
   <section class="card">
     <b>적용 규칙</b>
     <div class="note">
-      • result의 숫자는 카드값으로 해석합니다: A=1, J=11, Q=12, K=13.<br>
-      • json 안의 jqka=true이면 숫자 표기와 관계없이 알파벳 카드(A/J/Q/K)입니다. jqka=false이면 숫자 카드입니다.<br>
-      • 알파벳 카드가 연속해서 나오면 하나의 묶음으로 합칩니다.<br>
-      • 알파벳 1개인 묶음 뒤 첫 숫자가 나오면 +1, 알파벳 2개 이상인 묶음 뒤 첫 숫자가 나오면 카운터를 0으로 리셋합니다. 해당 숫자는 추가 카운팅하지 않습니다.<br>
-      • 알파벳 묶음 뒤 조커는 묶음에 포함해 판정을 보류합니다. 숫자 뒤 조커는 무시합니다.<br>
-      • 조커는 json.joker=true 또는 result에 JOKER가 표시된 경우 자동 인식합니다. 데이터에 조커 표시가 누락되면 알려준 회차를 기준으로 별도 보정할 수 있습니다.<br>
-      • 직전 카드가 5·6이면: 2~기준점 아래는 WIN, 같거나 위는 LOSE.<br>
-      • 직전 카드가 9·J이면: 2~기준점 이하는 LOSE, 위는 WIN.<br>
-      • 승패 비교에서 A는 K보다 위입니다.<br>
-      • 조커는 무조건 LOSE이며, 그다음 카드도 같은 기준점으로 판정합니다.<br>
-      • 알람은 현재 비활성입니다.
+      • 기준점은 5·6·9·J이며, 바로 다음 카드로 판정합니다.<br>
+      • 5·6 기준: 아래면 WIN, 같거나 위면 LOSE.<br>
+      • 9·J 기준: 위면 WIN, 같거나 아래면 LOSE.<br>
+      • A는 K보다 위입니다.<br>
+      • 조커는 무조건 LOSE이며, 그다음 카드도 같은 기준점으로 판정합니다.
     </div>
   </section>
-
 </div></template>
 <script>
 (() => {
-  let audioContext = null;
-  const ALARM_ENABLED = false; // true로 바꾸면 6회 알람·정지 복구
-  function createCounter(root, tab, cfg) {
-  const $ = id => root.querySelector(`[data-id="${id}"]`);
-  const API_DEFAULT = cfg.direct;
-  let timer = null, running = false, alarmed = false, count = 0;
-  let latestSeenId = null, lastProcessedId = null, pendingAlphabetGroup = false;
-  let groupAlphabetCount = 0, rows = [], gapNote = '', skipBacklog = false, refRank = null;
-  const STORE = 'hilow_stats_' + cfg.relay;
-  // cur: 진행 중인 연속 기록(양수=연승, 음수=연패), maxW/maxL: 최대 연승/연패
+  const REF_NAME = {5:'5',6:'6',9:'9',11:'J'};
   const KEYS = [5,6,9,11,'all'];
-  const emptyRec = () => ({win:0,lose:0,cur:0,maxW:0,maxL:0});
-  const emptyStats = () => Object.fromEntries([['lastId',0],['ref',null],...KEYS.map(k=>[k,emptyRec()])]);
-  let stats = emptyStats();
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORE));
-    if (saved) {
-      stats.lastId = saved.lastId || 0; stats.ref = saved.ref ?? null;
-      KEYS.forEach(k => Object.assign(stats[k], saved[k]));
-      // 예전 저장분에는 통합 항목이 없으므로 기준점 합계로 채움
-      if (!saved.all) [5,6,9,11].forEach(k => { stats.all.win += stats[k].win; stats.all.lose += stats[k].lose; });
-    }
-  } catch {}
-  function record(x, res) {
-    x[res]++;
-    x.cur = res === 'win' ? Math.max(x.cur,0)+1 : Math.min(x.cur,0)-1;
-    x.maxW = Math.max(x.maxW, x.cur); x.maxL = Math.max(x.maxL, -x.cur);
-  }
-  const saveStats = () => { try { localStorage.setItem(STORE, JSON.stringify(stats)); } catch {} };
-  function renderStats() {
-    $('stats').innerHTML=KEYS.map(k=>{const x=stats[k];return `<tr><td><b>${k==='all'?'통합':REF_NAME[k]}</b></td><td><span class="wl win">${x.win}</span></td><td><span class="wl lose">${x.lose}</span></td><td>${x.maxW}</td><td>${x.maxL}</td></tr>`;}).join('');
-  }
 
   function parsedJson(r) {
-    if (r && typeof r.json === 'string') {
-      try { return JSON.parse(r.json); } catch { return {}; }
-    }
-    return r && typeof r.json === 'object' && r.json ? r.json : {};
+    if (typeof r?.json === 'string') { try { return JSON.parse(r.json) || {}; } catch { return {}; } }
+    return r?.json || {};
   }
   function cardRank(r) {
     const m = String(r?.result ?? '').toUpperCase().match(/^[SHDC]?(\d{1,2}|A|J|Q|K)$/);
-    if (!m) return null;
-    const v = m[1];
-    return ({A:1,J:11,Q:12,K:13})[v] ?? Number(v);
+    return m ? ({A:1,J:11,Q:12,K:13})[m[1]] ?? Number(m[1]) : null;
   }
-  function isJQKA(r) {
-    const j = parsedJson(r);
-    if (typeof j.jqka === 'boolean') return j.jqka;
-    const rank = cardRank(r);
-    return [1,11,12,13].includes(rank);
-  }
-  function isJoker(r) {
-    const j = parsedJson(r);
-    return j.joker === true || String(r?.result ?? '').toUpperCase().includes('JOKER');
-  }
-  function cardLabel(r) {
-    if (isJoker(r)) return '<span class="pc joker">조커</span>';
-    const rank = cardRank(r);
-    const face = ({1:'A',11:'J',12:'Q',13:'K'})[rank] ?? rank ?? '?';
-    return `<span class="pc${isJQKA(r) ? ' face' : ''}">${face}</span>`;
-  }
-  // 직전 카드가 기준점(5,6,9,J)일 때 이번 카드의 승패. A는 K보다 위(14)
-  const REF_NAME = {5:'5',6:'6',9:'9',11:'J'};
+  const isJoker = r => parsedJson(r).joker === true || String(r?.result ?? '').toUpperCase().includes('JOKER');
+  const idOf = r => Number(r?.gameID);
+  const cardHtml = (rank, joker) => joker ? '<span class="pc joker">조커</span>'
+    : `<span class="pc${REF_NAME[rank] ? ' r' + rank : ''}">${({1:'A',11:'J',12:'Q',13:'K'})[rank] ?? rank ?? '?'}</span>`;
+  // A는 K보다 위(14)
   function judge(ref, rank) {
     const v = rank === 1 ? 14 : rank;
     return (ref <= 6 ? v < ref : v > ref) ? 'win' : 'lose';
   }
-  const idOf = r => Number(r?.gameID);
-  const resultOf = r => String(r?.result ?? '-');
 
-  function setConnection(text, cls='warn') {
-    $('connection').textContent = text;
-    $('connection').className = 'pill ' + cls;
-  }
-  function render() {
-    renderStats();
-    $('count').textContent = count;
-    $('bar').style.width = Math.min(100, count / 6 * 100) + '%';
-    $('phase').textContent = pendingAlphabetGroup ? `알파벳 묶음 대기 (${groupAlphabetCount}개)` : '다음 알파벳 대기';
-    $('refInfo').textContent = refRank === null ? '기준점 없음' : `기준점 ${REF_NAME[refRank]} → 다음 카드 ${refRank <= 6 ? '아래면' : '위면'} WIN`;
-    $('lastRound').textContent = '최근 회차: ' + (latestSeenId ?? '-');
-    $('ackBtn').disabled = !alarmed;
-    tab.classList.toggle('ring', alarmed);
-    tab.textContent = (alarmed ? '🔔 ' : '') + cfg.label;
-    $('counterCard').classList.toggle('alarm', alarmed);
-    $('alarmHint').textContent = alarmed ? '알람 발생! 초기화 버튼을 누르면 현재 최신 회차 이후부터 다시 카운팅합니다.' : '알람은 현재 비활성 상태이며 계속 카운팅합니다.';
-    $('runState').textContent = running ? (alarmed ? '알람 대기' : '감시 중') : '중지됨';
-    $('runState').className = 'pill ' + (running ? 'ok' : '');
-    $('startBtn').disabled = running;
-    $('stopBtn').disabled = !running;
-    $('history').innerHTML = rows.length ? rows.map(x =>
-      `<tr><td>${x.id}</td><td>${x.card}</td><td>${x.verdict}</td><td>${x.action}</td><td>${x.count}</td></tr>`
-    ).join('') : '<tr><td colspan="5" class="muted">아직 기록이 없습니다.</td></tr>';
-  }
-  function beep() {
+  function createCounter(root, cfg) {
+    const $ = id => root.querySelector(`[data-id="${id}"]`);
+    let timer = null, running = false, lastId = null, refRank = null, rows = [];
+
+    const STORE = 'hilow_stats_' + cfg.relay;
+    // cur: 진행 중인 연속 기록(양수=연승, 음수=연패)
+    const emptyRec = () => ({win:0,lose:0,cur:0,maxW:0,maxL:0});
+    const emptyStats = () => Object.fromEntries([['lastId',0],['ref',null],...KEYS.map(k=>[k,emptyRec()])]);
+    let stats = emptyStats();
     try {
-      audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-      if (audioContext.state === 'suspended') audioContext.resume();
-      [0,0.25,0.5].forEach(delay => {
-        const osc=audioContext.createOscillator(), gain=audioContext.createGain();
-        osc.connect(gain);gain.connect(audioContext.destination);osc.frequency.value=880;
-        gain.gain.setValueAtTime(0.0001,audioContext.currentTime+delay);
-        gain.gain.exponentialRampToValueAtTime(0.25,audioContext.currentTime+delay+0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+delay+0.18);
-        osc.start(audioContext.currentTime+delay);osc.stop(audioContext.currentTime+delay+0.2);
-      });
-    } catch {}
-  }
-  function triggerAlarm() { alarmed=true;beep();render(); }
-
-  function resetState() {
-    count=0;alarmed=false;pendingAlphabetGroup=false;groupAlphabetCount=0;rows=[];
-    latestSeenId=null;lastProcessedId=null;gapNote='';refRank=null;
-  }
-  function processRound(r) {
-    const id=idOf(r);
-    if (!Number.isFinite(id)) return;
-    const jqka=isJQKA(r), joker=isJoker(r);
-    let action='무시';
-    if (jqka) {
-      if (pendingAlphabetGroup) {
-        groupAlphabetCount++;
-        if (groupAlphabetCount>=2) { count=0;action='알파벳 2개 이상: 카운터 리셋'; }
-        else action='알파벳 묶음 계속';
-      } else {
-        pendingAlphabetGroup=true;groupAlphabetCount=1;action='새 알파벳 묶음 시작';
+      const saved = JSON.parse(localStorage.getItem(STORE));
+      if (saved) {
+        stats.lastId = saved.lastId || 0; stats.ref = saved.ref ?? null;
+        KEYS.forEach(k => Object.assign(stats[k], saved[k]));
+        if (!saved.all) [5,6,9,11].forEach(k => { stats.all.win += stats[k].win; stats.all.lose += stats[k].lose; });
       }
-    } else if (joker) {
-      action=pendingAlphabetGroup?'알파벳 묶음에 조커 포함: 판정 보류':'숫자 구간 조커: 무시';
-    } else if (pendingAlphabetGroup) {
-      if (groupAlphabetCount===1) { count++;action='알파벳 1개 뒤 첫 숫자: +1'; }
-      else action='복수 알파벳 뒤 첫 숫자: 카운팅 안 함';
-      pendingAlphabetGroup=false;groupAlphabetCount=0;
+    } catch {}
+    const saveStats = () => { try { localStorage.setItem(STORE, JSON.stringify(stats)); } catch {} };
+    function record(x, res) {
+      x[res]++;
+      x.cur = res === 'win' ? Math.max(x.cur,0)+1 : Math.min(x.cur,0)-1;
+      x.maxW = Math.max(x.maxW, x.cur); x.maxL = Math.max(x.maxL, -x.cur);
     }
-    let verdict='';
-    const rank=cardRank(r);
-    const live=id>stats.lastId;
-    // 다시 시작해 이어지는 회차라면 저장해 둔 기준점을 이어받음
-    // 누락된 회차가 있으면 연속 기록은 끊음
-    if(live&&id!==stats.lastId+1)KEYS.forEach(k=>{stats[k].cur=0;});
-    if(live&&refRank===null&&id===stats.lastId+1)refRank=stats.ref;
-    if(refRank!==null&&(joker||rank!==null)){
-      const res=joker?'lose':judge(refRank,rank);
-      verdict=`<span class="wl ${res}">${res.toUpperCase()}</span> <small class="muted">기준 ${REF_NAME[refRank]}</small>`;
-      if(live){record(stats[refRank],res);record(stats.all,res);}
+
+    function render() {
+      $('refCard').innerHTML = refRank === null ? '' : cardHtml(refRank, false);
+      $('refInfo').textContent = refRank === null ? '기준점 없음' : `다음 카드가 ${refRank <= 6 ? '아래면' : '위면'} WIN`;
+      $('lastRound').textContent = '최근 회차: ' + (lastId ?? '-');
+      $('runState').textContent = running ? '감시 중' : '중지됨';
+      $('runState').className = 'pill ' + (running ? 'ok' : '');
+      $('startBtn').disabled = running;
+      $('stopBtn').disabled = !running;
+      $('stats').innerHTML = KEYS.map(k => {
+        const x = stats[k];
+        const name = k === 'all' ? '<b>통합</b>' : cardHtml(k, false);
+        return `<tr><td>${name}</td><td><span class="wl win">${x.win}</span></td><td><span class="wl lose">${x.lose}</span></td><td>${x.maxW}</td><td>${x.maxL}</td></tr>`;
+      }).join('');
+      $('history').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="3" class="muted">아직 기록이 없습니다.</td></tr>';
     }
-    // 조커는 기준점을 유지해 그다음 카드도 판정
-    if(!joker&&rank!==null)refRank=REF_NAME[rank]?rank:null;
-    if(live){stats.lastId=id;stats.ref=refRank;saveStats();}
-    rows.unshift({id,result:resultOf(r),card:cardLabel(r),verdict,action,count});
-    rows=rows.slice(0,100);
-    lastProcessedId=id;latestSeenId=Math.max(latestSeenId??id,id);
-    if(ALARM_ENABLED&&count>=6&&!alarmed)triggerAlarm();
-  }
-  async function fetchData() {
-    const base=$('apiUrl').value.trim()||API_DEFAULT;
-    const url=new URL(base,location.href);url.searchParams.set('_',Date.now());
-    $('lastPoll').textContent='요청 중…';
-    const response=await fetch(url.toString(),{method:'GET',cache:'no-store'});
-    if(!response.ok)throw new Error(`HTTP ${response.status}`);
-    const data=await response.json();
-    if(!Array.isArray(data))throw new Error('응답 JSON이 배열 형식이 아닙니다.');
-    return data.filter(x=>Number.isFinite(idOf(x))).sort((a,b)=>idOf(a)-idOf(b));
-  }
-  async function poll({baseline=false}={}) {
-    try {
-      const data=await fetchData();
-      if(!data.length)throw new Error('응답에 gameID 데이터가 없습니다.');
-      latestSeenId=idOf(data[data.length-1]);
-      setConnection('API 응답 정상','ok');
-      $('lastPoll').textContent='마지막 확인: '+new Date().toLocaleTimeString();
-      if(baseline||(skipBacklog&&lastProcessedId===null)){lastProcessedId=latestSeenId;render();return;}
-      const fresh=data.filter(r=>idOf(r)>lastProcessedId);
-      if(!alarmed&&lastProcessedId!==null&&fresh.length&&idOf(fresh[0])>lastProcessedId+1)
-        refRank=null,gapNote=`⚠ 누락: ${lastProcessedId+1} ~ ${idOf(fresh[0])-1} (카운터가 정확하지 않을 수 있음)`;
-      for(const r of fresh){if(alarmed)break;processRound(r);}
-      if(!fresh.length)$('lastPoll').textContent+=' · 새 회차 없음';
-      if(gapNote)$('lastPoll').textContent+=' · '+gapNote;
-      render();
-    } catch(e) {
-      setConnection('API 연결 실패','bad');
-      $('lastPoll').textContent='오류: '+e.message+' (CORS/세션/네트워크 확인 필요)';
+
+    function processRound(r) {
+      const id = idOf(r), rank = cardRank(r), joker = isJoker(r);
+      const live = id > stats.lastId;
+      // 누락된 회차가 있으면 연속 기록은 끊고, 이어지는 회차면 기준점을 이어받음
+      if (live && id !== stats.lastId + 1) KEYS.forEach(k => { stats[k].cur = 0; });
+      if (live && refRank === null && id === stats.lastId + 1) refRank = stats.ref;
+      let verdict = '';
+      if (refRank !== null && (joker || rank !== null)) {
+        const res = joker ? 'lose' : judge(refRank, rank);
+        verdict = `<span class="wl ${res}">${res.toUpperCase()}</span> <small class="muted">기준 ${REF_NAME[refRank]}</small>`;
+        if (live) { record(stats[refRank], res); record(stats.all, res); }
+      }
+      // 조커는 기준점을 유지
+      if (!joker && rank !== null) refRank = REF_NAME[rank] ? rank : null;
+      if (live) { stats.lastId = id; stats.ref = refRank; saveStats(); }
+      rows.unshift(`<tr><td>${id}</td><td>${cardHtml(rank, joker)}</td><td>${verdict}</td></tr>`);
+      rows.length = Math.min(rows.length, 100);
+      lastId = id;
     }
-  }
-  async function start() {
-    if(running)return;
-    // 시작할 때는 응답에 있는 회차 전체를 처음부터 다시 적용
-    resetState();skipBacklog=false;
-    running=true;render();
-    await poll();
-    if(!running||timer)return;
-    timer=setInterval(()=>{if(!alarmed)poll();},cfg.interval);
+
+    async function poll() {
+      try {
+        const url = new URL($('apiUrl').value.trim() || cfg.direct, location.href);
+        url.searchParams.set('_', Date.now());
+        const response = await fetch(url.toString(), {cache:'no-store'});
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error('응답 JSON이 배열 형식이 아닙니다.');
+        const all = data.filter(x => Number.isFinite(idOf(x))).sort((a,b) => idOf(a)-idOf(b));
+        if (!all.length) throw new Error('응답에 gameID 데이터가 없습니다.');
+        const fresh = all.filter(r => lastId === null || idOf(r) > lastId);
+        let note = fresh.length ? '' : ' · 새 회차 없음';
+        if (lastId !== null && fresh.length && idOf(fresh[0]) > lastId + 1) {
+          note = ` · ⚠ 누락: ${lastId+1} ~ ${idOf(fresh[0])-1}`;
+          refRank = null;
+        }
+        fresh.forEach(processRound);
+        $('connection').textContent = 'API 응답 정상';
+        $('connection').className = 'pill ok';
+        $('lastPoll').textContent = '마지막 확인: ' + new Date().toLocaleTimeString() + note;
+        render();
+      } catch (e) {
+        $('connection').textContent = 'API 연결 실패';
+        $('connection').className = 'pill bad';
+        $('lastPoll').textContent = '오류: ' + e.message;
+      }
+    }
+    async function start() {
+      if (running) return;
+      // 시작할 때는 응답에 있는 회차 전체를 다시 표시
+      lastId = null; refRank = null; rows = [];
+      running = true; render();
+      await poll();
+      if (!running || timer) return;
+      timer = setInterval(poll, cfg.interval);
+    }
+    function stop() { running = false; clearInterval(timer); timer = null; render(); }
+
+    $('startBtn').addEventListener('click', start);
+    $('stopBtn').addEventListener('click', stop);
+    $('statsResetBtn').addEventListener('click', () => {
+      const {lastId: id, ref} = stats;
+      stats = {...emptyStats(), lastId: id, ref}; saveStats(); render();
+    });
+    $('gameName').textContent = cfg.game;
+    $('apiUrl').value = cfg.direct;
     render();
-  }
-  function stop(){running=false;if(timer)clearInterval(timer);timer=null;render();}
-  $('startBtn').addEventListener('click',start);
-  $('stopBtn').addEventListener('click',stop);
-  $('testBtn').addEventListener('click',()=>poll({baseline:true}));
-  $('resetBtn').addEventListener('click',()=>{resetState();skipBacklog=true;render();});
-  $('ackBtn').addEventListener('click',async()=>{
-    count=0;alarmed=false;pendingAlphabetGroup=false;groupAlphabetCount=0;rows=[];gapNote='';refRank=null;
-    await poll({baseline:true});render();
-  });
-  window.addEventListener('beforeunload',stop);
-  $('statsResetBtn').addEventListener('click',()=>{
-    const {lastId,ref}=stats;stats={...emptyStats(),lastId,ref};saveStats();render();
-  });
-  $('gameName').textContent=cfg.game;
-  $('apiUrl').value=cfg.direct;
-  render();
-  if(location.protocol.startsWith('http')){
-    $('apiUrl').value=cfg.relay;
-    
-    start();
-  }
+    if (location.protocol.startsWith('http')) { $('apiUrl').value = cfg.relay; start(); }
   }
 
-  // 브라우저는 클릭 전에는 소리를 막으므로 첫 클릭 때 오디오를 켠다
-  document.addEventListener('pointerdown',()=>{
-    try{audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();audioContext.resume();}catch{}
-  },{once:true});
-
-  const GAMES=[
+  const GAMES = [
     {label:'5초 게임',game:'hilo_5s',interval:2000,relay:'/result.json',direct:'https://api.tgame365.com/frame/hilo_5s/result.json'},
     {label:'10초 게임',game:'hilo (10초)',interval:5000,relay:'/result10.json',direct:'https://api.tgame365.com/frame/hilo/result.json'}
   ];
-  const panels=[], tabs=[];
-  function show(i){
-    panels.forEach((p,n)=>{p.hidden=n!==i;});
-    tabs.forEach((t,n)=>t.classList.toggle('on',n===i));
+  const panels = [], tabs = [];
+  function show(i) {
+    panels.forEach((p,n) => { p.hidden = n !== i; });
+    tabs.forEach((t,n) => t.classList.toggle('on', n === i));
   }
-  GAMES.forEach((cfg,i)=>{
-    const tab=document.createElement('button');
-    tab.textContent=cfg.label;tab.addEventListener('click',()=>show(i));
-    document.getElementById('tabs').appendChild(tab);tabs.push(tab);
-    const panel=document.getElementById('panel').content.firstElementChild.cloneNode(true);
-    document.getElementById('panels').appendChild(panel);panels.push(panel);
-    createCounter(panel,tab,cfg);
+  GAMES.forEach((cfg,i) => {
+    const tab = document.createElement('button');
+    tab.textContent = cfg.label; tab.addEventListener('click', () => show(i));
+    document.getElementById('tabs').appendChild(tab); tabs.push(tab);
+    const panel = document.getElementById('panel').content.firstElementChild.cloneNode(true);
+    document.getElementById('panels').appendChild(panel); panels.push(panel);
+    createCounter(panel, cfg);
   });
   show(0);
 })();
