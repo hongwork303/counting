@@ -82,7 +82,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
 <script>
 (() => {
   const REF_NAME = {5:'5',6:'6',9:'9',11:'J'};
-  const KEYS = [5,6,9,11,'all'];
+  const KEYS = [5,6,9,11,'69','all'];
 
   function parsedJson(r) {
     if (typeof r?.json === 'string') { try { return JSON.parse(r.json) || {}; } catch { return {}; } }
@@ -116,6 +116,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
       if (saved) {
         stats.lastId = saved.lastId || 0; stats.ref = saved.ref ?? null;
         KEYS.forEach(k => Object.assign(stats[k], saved[k]));
+        if (!saved['69']) [6,9].forEach(k => { stats['69'].win += stats[k].win; stats['69'].lose += stats[k].lose; });
         if (!saved.all) [5,6,9,11].forEach(k => { stats.all.win += stats[k].win; stats.all.lose += stats[k].lose; });
       }
     } catch {}
@@ -136,7 +137,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
       $('stopBtn').disabled = !running;
       $('stats').innerHTML = KEYS.map(k => {
         const x = stats[k];
-        const name = k === 'all' ? '<b>통합</b>' : cardHtml(k, false);
+        const name = k === 'all' ? '<b>통합</b>' : k === '69' ? '<b>6+9</b>' : cardHtml(k, false);
         return `<tr><td>${name}</td><td><span class="wl win">${x.win}</span></td><td><span class="wl lose">${x.lose}</span></td><td>${x.maxW}</td><td>${x.maxL}</td></tr>`;
       }).join('');
       $('history').innerHTML = rows.length ? rows.join('') : '<tr><td colspan="3" class="muted">아직 기록이 없습니다.</td></tr>';
@@ -152,7 +153,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;p
       if (refRank !== null && (joker || rank !== null)) {
         const res = joker ? 'lose' : judge(refRank, rank);
         verdict = `<span class="wl ${res}">${res.toUpperCase()}</span> <small class="muted">기준 ${REF_NAME[refRank]}</small>`;
-        if (live) { record(stats[refRank], res); record(stats.all, res); }
+        if (live) { record(stats[refRank], res); record(stats.all, res); if (refRank === 6 || refRank === 9) record(stats['69'], res); }
       }
       // 조커는 기준점을 유지
       if (!joker && rank !== null) refRank = REF_NAME[rank] ? rank : null;
